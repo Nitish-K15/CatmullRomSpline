@@ -1,6 +1,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <fstream>
+#include <string>
 #include <vector>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -18,6 +20,30 @@ struct Vertex {
 
 void process_input(GLFWwindow* window);
 
+std::vector<glm::vec2> loadControlPoints(const char* path)
+{
+	std::vector<glm::vec2> points;
+	std::ifstream file(path);
+	if (!file.is_open())
+	{
+		std::cout << "Failed to open control points file: " << path << std::endl;
+		return points;
+	}
+	std::string line;
+	while (std::getline(file, line))
+	{
+		if (line.empty())
+			continue;
+		size_t comma = line.find(',');
+		if (comma == std::string::npos)
+			continue;
+		float x = std::stof(line.substr(0, comma));
+		float y = std::stof(line.substr(comma + 1));
+		points.push_back({ x, y });
+	}
+	std::cout << "Loaded " << points.size() << " control points from " << path << std::endl;
+	return points;
+}
 
 glm::vec2 getSplinePoint(glm::vec2& a, glm::vec2& b, glm::vec2& c, glm::vec2& d, float t)
 {
@@ -67,13 +93,7 @@ int main()
 
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-	std::vector<glm::vec2> control_points = {
-		{0.0f, 0.0f},
-		{1.0f, 1.0f},
-		{2.0f, 3.0f},
-		{5.0f, 1.0f},
-		{7.0f, 8.0f}
-	};
+	std::vector<glm::vec2> control_points = loadControlPoints("control_points.txt");
 
 	float width = 1.0f;
 
